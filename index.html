@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>GEPT 全民英檢中級 考後訂正系統 & 教師後台</title>
+  <title>GEPT 全民英檢中級 完整考後訂正系統 (45+45題) & 教師後台</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans TC", sans-serif; }
@@ -21,7 +21,7 @@
       <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
         <div>
           <h1 class="text-xl font-bold tracking-wide">GEPT 全民英檢中級 考後訂正系統</h1>
-          <p class="text-xs text-blue-100 mt-0.5">Form LTI-A 聽力練習 ・ Form RTI-A 閱讀解析與錯題挑戰</p>
+          <p class="text-xs text-blue-100 mt-0.5">Form RTI-A 閱讀全 45 題 ・ Form LTI-A 聽力全 45 題</p>
         </div>
         <span class="inline-flex items-center self-start sm:self-auto px-2.5 py-1 rounded-full text-xs font-medium bg-white/15 border border-white/25">
           ☁️ 已連線 Google 試算表後台
@@ -31,10 +31,10 @@
       <!-- 頁籤切換 -->
       <nav class="flex gap-2 mt-4 overflow-x-auto pb-1">
         <button onclick="switchTab('reading')" id="tab-reading" class="tab-active px-4 py-2 rounded-lg text-sm font-semibold whitespace-nowrap transition">
-          📖 閱讀解析與訂正 (RTI-A)
+          📖 閱讀解析與訂正 (45題)
         </button>
         <button onclick="switchTab('listening')" id="tab-listening" class="tab-inactive px-4 py-2 rounded-lg text-sm font-semibold whitespace-nowrap transition">
-          🎧 聽力練習與解析 (LTI-A)
+          🎧 聽力練習與解析 (45題)
         </button>
         <button onclick="switchTab('teacher')" id="tab-teacher" class="tab-inactive px-4 py-2 rounded-lg text-sm font-semibold whitespace-nowrap transition">
           🔐 教師後台
@@ -45,7 +45,7 @@
 
   <main class="max-w-4xl mx-auto px-4 mt-6">
 
-    <!-- 學生身分資料卡（會自動記住在手機裡） -->
+    <!-- 學生身分資料卡 -->
     <section id="student-info-bar" class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 mb-6">
       <div class="flex items-center justify-between mb-2">
         <h2 class="text-sm font-bold text-slate-700">👤 學生資料（送出訂正前請先填寫）</h2>
@@ -67,8 +67,14 @@
 
     <!-- 1. 閱讀解析與訂正 (RTI-A) -->
     <section id="panel-reading" class="fade-in space-y-5">
-      <div class="bg-blue-50 border border-blue-200 rounded-xl p-3.5 text-sm text-blue-900">
-        💡 <strong>操作說明：</strong>選擇你的答案後會立即顯示解析。若<strong>答錯</strong>或點擊「<strong>標記為錯題</strong>」，系統會自動解鎖<strong>類似題挑戰</strong>，填寫訂正筆記後按「送出訂正給老師」，資料就會傳進老師後台！
+      <div class="bg-blue-50 border border-blue-200 rounded-xl p-3.5 text-sm text-blue-900 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+        <span>💡 <strong>操作說明：</strong>已收錄完整 45 題。答錯或標記錯題即解鎖<strong>類似題挑戰</strong>並可送出給老師。</span>
+        <select id="reading-part-filter" onchange="renderReading()" class="px-3 py-1.5 rounded-lg border border-blue-300 bg-white text-xs font-semibold text-blue-900">
+          <option value="all">顯示全部 (1–45題)</option>
+          <option value="Part 1">Part 1 詞彙結構 (1–15)</option>
+          <option value="Part 2">Part 2 段落填空 (16–30)</option>
+          <option value="Part 3">Part 3 閱讀理解 (31–45)</option>
+        </select>
       </div>
       <div id="reading-list" class="space-y-5"></div>
     </section>
@@ -76,17 +82,24 @@
     <!-- 2. 聽力練習與解析 (LTI-A) -->
     <section id="panel-listening" class="hidden fade-in space-y-5">
       <div class="bg-indigo-50 border border-indigo-200 rounded-xl p-3.5 text-sm text-indigo-900 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
-        <span>🎧 <strong>操作說明：</strong>點擊播放按鈕即可重複聽題，支援 <strong>0.8x 慢速</strong>與 <strong>1.0x 正常語速</strong>（使用手機/瀏覽器內建英文語音）。</span>
-        <button onclick="stopAudio()" class="self-start sm:self-auto px-3 py-1.5 rounded-lg bg-red-100 text-red-700 text-xs font-semibold hover:bg-red-200">
-          ⏹ 停止播放
-        </button>
+        <span>🎧 <strong>操作說明：</strong>已收錄完整 45 題，支援重複播放與 0.8x 慢速朗讀。</span>
+        <div class="flex gap-2 items-center">
+          <select id="listening-part-filter" onchange="renderListening()" class="px-3 py-1.5 rounded-lg border border-indigo-300 bg-white text-xs font-semibold text-indigo-900">
+            <option value="all">顯示全部 (1–45題)</option>
+            <option value="Part 1">Part 1 看圖辨義 (1–15)</option>
+            <option value="Part 2">Part 2 問答 (16–30)</option>
+            <option value="Part 3">Part 3 簡短對話 (31–45)</option>
+          </select>
+          <button onclick="stopAudio()" class="px-3 py-1.5 rounded-lg bg-red-100 text-red-700 text-xs font-semibold hover:bg-red-200">
+            ⏹ 停止
+          </button>
+        </div>
       </div>
       <div id="listening-list" class="space-y-5"></div>
     </section>
 
     <!-- 3. 教師後台 -->
     <section id="panel-teacher" class="hidden fade-in">
-      <!-- 登入畫面 -->
       <div id="teacher-login" class="max-w-sm mx-auto bg-white rounded-2xl shadow-sm border border-slate-200 p-6 text-center mt-8">
         <div class="text-3xl mb-2">🔐</div>
         <h2 class="text-lg font-bold text-slate-800">教師後台登入</h2>
@@ -100,24 +113,16 @@
         <p id="login-error" class="text-xs text-red-600 mt-2 hidden">密碼錯誤，請再試一次。</p>
       </div>
 
-      <!-- 後台主畫面 -->
       <div id="teacher-dashboard" class="hidden space-y-5">
         <div class="flex flex-wrap items-center justify-between gap-3">
           <h2 class="text-lg font-bold text-slate-800">📊 全班訂正紀錄總覽</h2>
           <div class="flex gap-2">
-            <button onclick="loadTeacherRecords()" class="px-3.5 py-2 rounded-lg bg-blue-600 text-white text-xs font-semibold hover:bg-blue-700">
-              🔄 重新整理資料
-            </button>
-            <button onclick="exportCSV()" class="px-3.5 py-2 rounded-lg bg-emerald-600 text-white text-xs font-semibold hover:bg-emerald-700">
-              📥 匯出 CSV
-            </button>
-            <button onclick="logoutTeacher()" class="px-3.5 py-2 rounded-lg bg-slate-200 text-slate-700 text-xs font-semibold hover:bg-slate-300">
-              登出
-            </button>
+            <button onclick="loadTeacherRecords()" class="px-3.5 py-2 rounded-lg bg-blue-600 text-white text-xs font-semibold hover:bg-blue-700">🔄 重新整理資料</button>
+            <button onclick="exportCSV()" class="px-3.5 py-2 rounded-lg bg-emerald-600 text-white text-xs font-semibold hover:bg-emerald-700">📥 匯出 CSV</button>
+            <button onclick="logoutTeacher()" class="px-3.5 py-2 rounded-lg bg-slate-200 text-slate-700 text-xs font-semibold hover:bg-slate-300">登出</button>
           </div>
         </div>
 
-        <!-- 統計卡片 -->
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
           <div class="bg-white rounded-xl border border-slate-200 p-4">
             <div class="text-xs text-slate-500">總訂正筆數</div>
@@ -137,7 +142,6 @@
           </div>
         </div>
 
-        <!-- 搜尋篩選 -->
         <div class="bg-white rounded-xl border border-slate-200 p-3 flex flex-col sm:flex-row gap-2">
           <input id="filter-input" type="text" placeholder="搜尋班級座號、姓名、題號或訂正筆記..." oninput="renderRecordsTable()"
             class="flex-1 px-3 py-2 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
@@ -149,7 +153,6 @@
           </select>
         </div>
 
-        <!-- 紀錄表格 -->
         <div class="bg-white rounded-xl border border-slate-200 overflow-hidden shadow-sm">
           <div class="overflow-x-auto">
             <table class="w-full text-left text-xs sm:text-sm">
@@ -173,194 +176,123 @@
         </div>
       </div>
     </section>
-
   </main>
 
-  <!-- 提示 Toast -->
   <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 bg-slate-900 text-white text-sm px-5 py-2.5 rounded-full shadow-lg hidden z-50 transition"></div>
 
   <script>
-    // ====== 您的專屬 Google Apps Script 後台網址（已寫入） ======
     const API_URL = 'https://script.google.com/macros/s/AKfycbyTquXYK8oolAWGvPtn5RLgD-8dUVRVkEVS7lf0YzPy2SxWd5a0K-9vyDh8AsH7OnYT/exec';
 
-    // ====== 閱讀精選題庫 (Form RTI-A) + 類似題 ======
+    // ====== 閱讀完整 45 題 (Form RTI-A) ======
     const READING_QUESTIONS = [
-      {
-        id: 'R-01',
-        part: 'Part 1 詞彙和結構',
-        prompt: 'The city government ______ to build a new sports stadium in preparation for the coming Olympics.',
-        options: ['A. is going to plan', 'B. which plans', 'C. is planning', 'D. planning'],
-        answer: 'C',
-        explain: '主詞為 The city government（單數），句中缺少主要動詞。選項 (C) is planning 為現在進行式，符合「市政府正計畫要蓋…」的語意；(A) is going to plan 語意重複。',
-        similar: {
-          prompt: 'The company ______ to launch a new electric car next spring.',
-          options: ['A. is going to plan', 'B. planning', 'C. is planning', 'D. which plans'],
-          answer: 'C',
-          explain: '同樣考查「be planning to + V」表達「正計畫要做某事」。'
-        }
-      },
-      {
-        id: 'R-02',
-        part: 'Part 1 詞彙和結構',
-        prompt: 'New computer technology has ______ changed the way Hollywood movies are made.',
-        options: ['A. sincerely', 'B. dramatically', 'C. idly', 'D. greedily'],
-        answer: 'B',
-        explain: '副詞修飾動詞 changed。dramatically 意為「劇烈地、顯著地」，符合電腦科技大幅改變電影製作方式的語意。sincerely 真誠地；idly 懶散地；greedily 貪婪地。',
-        similar: {
-          prompt: 'The popularity of smartphones has ______ increased over the past decade.',
-          options: ['A. dramatically', 'B. sincerely', 'C. greedily', 'D. idly'],
-          answer: 'A',
-          explain: 'dramatically increased 表示「大幅增加」。'
-        }
-      },
-      {
-        id: 'R-03',
-        part: 'Part 1 詞彙和結構',
-        prompt: 'This proposal for a new high speed train ______ because the cost is too high.',
-        options: ['A. rejected', 'B. has rejected', 'C. had been rejected', 'D. will be rejected'],
-        answer: 'D',
-        explain: '主詞 proposal（提案）是被拒絕的，須用「被動語態」。後半句 because the cost is too high 為現在式，故搭配未來被動 (D) will be rejected（將會被拒絕）。',
-        similar: {
-          prompt: 'The outdoor concert ______ if the typhoon gets closer to Taiwan.',
-          options: ['A. cancelled', 'B. will be cancelled', 'C. has cancelled', 'D. cancelling'],
-          answer: 'B',
-          explain: '演唱會是「被取消」，搭配條件子句現在式，主要子句用未來被動 will be cancelled。'
-        }
-      },
-      {
-        id: 'R-06',
-        part: 'Part 1 詞彙和結構',
-        prompt: 'So far this year four typhoons – two of them very strong – ______ southern Taiwan.',
-        options: ['A. were striking', 'B. will strike', 'C. have been struck', 'D. have struck'],
-        answer: 'D',
-        explain: '句首 So far this year（今年到目前為止）是「現在完成式」的關鍵指標。颱風是主動侵襲台灣，因此用主動完成式 have struck。',
-        similar: {
-          prompt: 'So far this month, our team ______ three important matches.',
-          options: ['A. have been won', 'B. were winning', 'C. have won', 'D. will win'],
-          answer: 'C',
-          explain: 'So far（到目前為止）搭配現在完成式主動 have won。'
-        }
-      },
-      {
-        id: 'R-10',
-        part: 'Part 1 詞彙和結構',
-        prompt: 'Construction of the new highway system ______ completed on time if more workers had been hired.',
-        options: ['A. needs to be', 'B. would have been', 'C. will be', 'D. should have'],
-        answer: 'B',
-        explain: '這是「與過去事實相反的假設語氣」：If + S + had + p.p.，主要子句用 S + would have + p.p.。因工程是「被完成」，故選被動 would have been (completed)。',
-        similar: {
-          prompt: 'If I had left home earlier, I ______ the first train.',
-          options: ['A. would catch', 'B. will catch', 'C. would have caught', 'D. caught'],
-          answer: 'C',
-          explain: '與過去事實相反：If + had + p.p.，主要子句選 would have + p.p.。'
-        }
-      },
-      {
-        id: 'R-14',
-        part: 'Part 1 詞彙和結構',
-        prompt: '______ newspaper reports, flooding in the area near the river due to the storm has been much more serious than expected.',
-        options: ['A. As', 'B. For', 'C. Including some', 'D. According to'],
-        answer: 'D',
-        explain: 'According to + 名詞，表示「根據…（報導/消息）」，是英檢中級超高頻介系詞片語。',
-        similar: {
-          prompt: '______ the weather forecast, it will rain heavily tomorrow afternoon.',
-          options: ['A. According to', 'B. Because', 'C. Although', 'D. Instead'],
-          answer: 'A',
-          explain: 'According to the weather forecast 意為「根據氣象預報」。'
-        }
-      },
-      {
-        id: 'R-16',
-        part: 'Part 2 段落填空',
-        prompt: 'A growing number of people around the world enjoy using the Internet often. ______, a recent study showed that excessive use of the Internet can actually lead to depression.',
-        options: ['A. Therefore', 'B. Because', 'C. However', 'D. Since'],
-        answer: 'C',
-        explain: '前句說「越來越多的人喜歡常上網」（正面），後句說「過度上網會導致憂鬱」（負面），語意轉折，應選 (C) However（然而）。',
-        similar: {
-          prompt: 'The exam was very difficult. ______, most students in our class passed it.',
-          options: ['A. Therefore', 'B. Because', 'C. However', 'D. Besides'],
-          answer: 'C',
-          explain: '前後語氣轉折（考試很難／大部分人通過），故選 However。'
-        }
-      }
+      // Part 1: 1-15
+      { id: 'R-01', part: 'Part 1', prompt: '1. The city government ______ to build a new sports stadium in preparation for the coming Olympics.', options: ['A. is going to plan', 'B. which plans', 'C. is planning', 'D. planning'], answer: 'C', explain: '現在進行式 is planning 表「正計畫要…」。', similar: { prompt: 'The company ______ to launch a new electric car next spring.', options: ['A. is going to plan', 'B. planning', 'C. is planning', 'D. which plans'], answer: 'C', explain: 'be planning to + V。' } },
+      { id: 'R-02', part: 'Part 1', prompt: '2. New computer technology has ______ changed the way Hollywood movies are made.', options: ['A. sincerely', 'B. dramatically', 'C. idly', 'D. greedily'], answer: 'B', explain: 'dramatically 副詞「劇烈地、大幅地」修飾 changed。', similar: { prompt: 'The popularity of smartphones has ______ increased.', options: ['A. dramatically', 'B. sincerely', 'C. greedily', 'D. idly'], answer: 'A', explain: 'dramatically increased 大幅增加。' } },
+      { id: 'R-03', part: 'Part 1', prompt: '3. This proposal for a new high speed train ______ because the cost is too high.', options: ['A. rejected', 'B. has rejected', 'C. had been rejected', 'D. will be rejected'], answer: 'D', explain: '提案是「被拒絕」，搭配後面現在式用未來被動 will be rejected。', similar: { prompt: 'The outdoor concert ______ if it rains heavily.', options: ['A. cancelled', 'B. will be cancelled', 'C. has cancelled', 'D. cancelling'], answer: 'B', explain: '未來被動 will be cancelled。' } },
+      { id: 'R-04', part: 'Part 1', prompt: '4. ______ many desirable qualities which make it a commercially very useful metal.', options: ['A. Aluminum has', 'B. That aluminum has', 'C. Aluminum having', 'D. Aluminum to have'], answer: 'A', explain: '句子缺少主詞與主要動詞，故選 Aluminum has。', similar: { prompt: '______ several advantages that make it popular among students.', options: ['A. This app has', 'B. That this app has', 'C. This app having', 'D. This app to have'], answer: 'A', explain: '需要完整的主詞+動詞結構。' } },
+      { id: 'R-05', part: 'Part 1', prompt: '5. Ms. Chen ______ her position as the new conductor of the National Orchestra only a few weeks before the fall concert season began.', options: ['A. picked out', 'B. bent over', 'C. took up', 'D. drove down'], answer: 'C', explain: 'take up a position 意為「就任、擔任職位」。', similar: { prompt: 'She will ______ her new job as marketing manager next Monday.', options: ['A. pick out', 'B. bend over', 'C. take up', 'D. drive down'], answer: 'C', explain: 'take up a job 開始擔任新工作。' } },
+      { id: 'R-06', part: 'Part 1', prompt: '6. So far this year four typhoons – two of them very strong – ______ southern Taiwan.', options: ['A. were striking', 'B. will strike', 'C. have been struck', 'D. have struck'], answer: 'D', explain: 'So far 搭配現在完成式主動 have struck。', similar: { prompt: 'So far this month, our team ______ three matches.', options: ['A. have been won', 'B. were winning', 'C. have won', 'D. will win'], answer: 'C', explain: 'So far 用現在完成式主動。' } },
+      { id: 'R-07', part: 'Part 1', prompt: '7. Depending on the ______ he is in, the boss will either thank you for your suggestion or fire you for criticizing his plan.', options: ['A. emotion', 'B. behavior', 'C. mood', 'D. attitude'], answer: 'C', explain: 'in a good/bad mood 意為「心情好/壞」。', similar: { prompt: 'Don\'t ask him for money now; he is in a bad ______.', options: ['A. emotion', 'B. behavior', 'C. mood', 'D. attitude'], answer: 'C', explain: 'in a bad mood 心情不好。' } },
+      { id: 'R-08', part: 'Part 1', prompt: '8. If a typist wishes to type rapidly, he ______ develop a rhythmic movement of his fingers.', options: ['A. used to', 'B. must', 'C. would', 'D. had to'], answer: 'B', explain: '表必要性「必須」用 must。', similar: { prompt: 'If you want to pass the exam, you ______ study harder.', options: ['A. used to', 'B. must', 'C. would', 'D. had to'], answer: 'B', explain: '條件句表建議或必須，用 must。' } },
+      { id: 'R-09', part: 'Part 1', prompt: '9. During the experiment, a constant temperature of 28° C was ______ while the amount of sunlight was gradually increased.', options: ['A. maintained', 'B. performed', 'C. continued', 'D. expanded'], answer: 'A', explain: 'maintain a constant temperature 意為「維持恆溫」。', similar: { prompt: 'It is important to ______ a healthy lifestyle.', options: ['A. maintain', 'B. perform', 'C. continue', 'D. expand'], answer: 'A', explain: 'maintain 維持。' } },
+      { id: 'R-10', part: 'Part 1', prompt: '10. Construction of the new highway system ______ completed on time if more workers had been hired.', options: ['A. needs to be', 'B. would have been', 'C. will be', 'D. should have'], answer: 'B', explain: '與過去事實相反假設語氣，被動用 would have been (completed)。', similar: { prompt: 'If I had left earlier, I ______ the first train.', options: ['A. would catch', 'B. will catch', 'C. would have caught', 'D. caught'], answer: 'C', explain: 'would have + p.p.。' } },
+      { id: 'R-11', part: 'Part 1', prompt: '11. Mary is one of my best friends, but sometimes the way she keeps changing her mind ______ on my nerves.', options: ['A. getting', 'B. gotten', 'C. to get', 'D. gets'], answer: 'D', explain: '主詞為單數名詞 the way，動詞用 gets；get on one\'s nerves 令人心煩。', similar: { prompt: 'That loud noise really ______ on my nerves.', options: ['A. getting', 'B. gotten', 'C. to get', 'D. gets'], answer: 'D', explain: '單數主詞配 gets。' } },
+      { id: 'R-12', part: 'Part 1', prompt: '12. Nepal, a small country located between Tibet and India, has ______ of 11.3 million, most of whom are Mongol or Aryan.', options: ['A. arms', 'B. taxation', 'C. a population', 'D. a land'], answer: 'C', explain: 'has a population of... 意為「有…人口」。', similar: { prompt: 'Taiwan has ______ of about 23 million.', options: ['A. arms', 'B. taxation', 'C. a population', 'D. a land'], answer: 'C', explain: 'a population of...。' } },
+      { id: 'R-13', part: 'Part 1', prompt: '13. Defensive drivers ______ their driving mirrors frequently so that they know at all times if there are other vehicles or people nearby.', options: ['A. see to', 'B. look in', 'C. check into', 'D. watch out'], answer: 'B', explain: 'look in their driving mirrors「看後照鏡」。', similar: { prompt: 'Always ______ the mirror before changing lanes.', options: ['A. see to', 'B. look in', 'C. check into', 'D. watch out'], answer: 'B', explain: 'look in the mirror。' } },
+      { id: 'R-14', part: 'Part 1', prompt: '14. ______ newspaper reports, flooding in the area near the river due to the storm has been much more serious than expected.', options: ['A. As', 'B. For', 'C. Including some', 'D. According to'], answer: 'D', explain: 'According to + 名詞「根據…」。', similar: { prompt: '______ the weather forecast, it will rain tomorrow.', options: ['A. According to', 'B. Because', 'C. Although', 'D. Instead'], answer: 'A', explain: 'According to。' } },
+      { id: 'R-15', part: 'Part 1', prompt: '15. Flight 305 ______ depart at 3:30 p.m. but was cancelled because of a mechanical problem in one of the engines.', options: ['A. was supposed to', 'B. ought to', 'C. is assumed to', 'D. might have to'], answer: 'A', explain: 'was supposed to + V 表「原本應該/預定要…」。', similar: { prompt: 'The meeting ______ start at 2 p.m., but it was delayed.', options: ['A. was supposed to', 'B. ought to', 'C. is assumed to', 'D. might have to'], answer: 'A', explain: 'was supposed to。' } },
+
+      // Part 2: 16-30 (Cloze)
+      { id: 'R-16', part: 'Part 2', prompt: '[Internet & Depression] A growing number of people enjoy using the Internet. ______(16), a recent study showed excessive use can lead to depression.', options: ['A. Therefore', 'B. Because', 'C. However', 'D. Since'], answer: 'C', explain: '前後語意轉折，選 However（然而）。', similar: { prompt: 'The exam was hard. ______, most students passed.', options: ['A. Therefore', 'B. Because', 'C. However', 'D. Besides'], answer: 'C', explain: '轉折語氣 However。' } },
+      { id: 'R-17', part: 'Part 2', prompt: '...(17) use of the Internet can actually lead to depression.', options: ['A. excessive', 'B. pondered', 'C. admonished', 'D. supportive'], answer: 'A', explain: 'excessive 形容詞「過度的」。', similar: { prompt: '______ sugar intake is bad for your health.', options: ['A. Excessive', 'B. Supportive', 'C. Careful', 'D. Basic'], answer: 'A', explain: 'excessive 過度的。' } },
+      { id: 'R-18', part: 'Part 2', prompt: 'It seems ______(18) as people devote more and more time to using the Internet...', options: ['A. to', 'B. yet', 'C. where', 'D. that'], answer: 'D', explain: 'It seems that + 子句，意為「似乎…」。', similar: { prompt: 'It seems ______ everyone agrees with the plan.', options: ['A. to', 'B. yet', 'C. where', 'D. that'], answer: 'D', explain: 'It seems that。' } },
+      { id: 'R-19', part: 'Part 2', prompt: '– ______(19) browsing for information, playing games or chatting with other people –', options: ['A. unless', 'B. whether', 'C. due to', 'D. except'], answer: 'B', explain: 'whether A, B, or C「無論是 A、B 還是 C」。', similar: { prompt: '______ it rains or shines, the event will be held.', options: ['A. Unless', 'B. Whether', 'C. Due to', 'D. Except'], answer: 'B', explain: 'whether... or...。' } },
+      { id: 'R-20', part: 'Part 2', prompt: 'the result is that their most important relationships ______(20), which can cause them to feel depressed.', options: ['A. weaken', 'B. form', 'C. expose', 'D. improve'], answer: 'A', explain: '花太少時間陪家人朋友，關係會「變弱」(weaken)。', similar: { prompt: 'Lack of trust can ______ a friendship.', options: ['A. weaken', 'B. form', 'C. expose', 'D. improve'], answer: 'A', explain: 'weaken 削弱。' } },
+
+      { id: 'R-21', part: 'Part 2', prompt: '[Canada Lakes] Because the beautiful lake country of central Canada has few roads..., ______(21) is best explored by canoe.', options: ['A. there', 'B. it', 'C. which', 'D. that'], answer: 'B', explain: '代名詞 it 代替前面的 lake country。', similar: { prompt: 'Because the park is huge, ______ is best explored by bike.', options: ['A. there', 'B. it', 'C. which', 'D. that'], answer: 'B', explain: '代名詞 it 代替前面單數名詞。' } },
+      { id: 'R-22', part: 'Part 2', prompt: 'All the lakes are connected to ______(22) by trails, called portages...', options: ['A. another', 'B. the other', 'C. each other', 'D. other'], answer: 'C', explain: 'connected to each other「彼此相連」。', similar: { prompt: 'Good friends always support ______.', options: ['A. another', 'B. the other', 'C. each other', 'D. other'], answer: 'C', explain: 'each other 彼此。' } },
+      { id: 'R-23', part: 'Part 2', prompt: 'Visitors can start their ______(23) on one lake...', options: ['A. journey', 'B. flight', 'C. hike', 'D. course'], answer: 'A', explain: 'journey 意為「旅程」。', similar: { prompt: 'They started their ______ across the island early in the morning.', options: ['A. journey', 'B. flight', 'C. lecture', 'D. course'], answer: 'A', explain: 'journey 旅程。' } },
+      { id: 'R-24', part: 'Part 2', prompt: 'paddle their canoe ______(24) the lake to a portage...', options: ['A. beside', 'B. within', 'C. across', 'D. toward'], answer: 'C', explain: 'paddle across the lake「划船橫渡湖泊」。', similar: { prompt: 'He swam ______ the river to the other side.', options: ['A. beside', 'B. within', 'C. across', 'D. toward'], answer: 'C', explain: 'across 橫越。' } },
+      { id: 'R-25', part: 'Part 2', prompt: 'In this way, they can ______(25) from lake to lake...', options: ['A. drive', 'B. begin', 'C. ride', 'D. travel'], answer: 'D', explain: 'travel from lake to lake「在湖泊間穿梭旅行」。', similar: { prompt: 'We love to ______ from city to city by train.', options: ['A. drive', 'B. begin', 'C. ride', 'D. travel'], answer: 'D', explain: 'travel 旅行移動。' } },
+
+      { id: 'R-26', part: 'Part 2', prompt: '[Brain Size] As we move from small to large ______(26), from mice to elephants or small lizards to komodo dragons...', options: ['A. brains', 'B. mammals', 'C. reptiles', 'D. creatures'], answer: 'D', explain: '同時包含哺乳類與爬蟲類，統稱 creatures（生物）。', similar: { prompt: 'The forest is home to many wild ______.', options: ['A. brains', 'B. vehicles', 'C. buildings', 'D. creatures'], answer: 'D', explain: 'creatures 生物。' } },
+      { id: 'R-27', part: 'Part 2', prompt: '______(27), bodies grow faster than brains...', options: ['A. For example', 'B. In other words', 'C. Otherwise', 'D. Thus'], answer: 'B', explain: '換句話說 (In other words)，用來解釋前一句「腦增加但沒身體快」。', similar: { prompt: 'She is bilingual. ______, she speaks two languages fluently.', options: ['A. For example', 'B. In other words', 'C. Otherwise', 'D. Thus'], answer: 'B', explain: 'In other words 換句話說。' } },
+      { id: 'R-28', part: 'Part 2', prompt: 'bodies grow faster than brains, ______(28) large animals have low ratios of brain weight to body weight.', options: ['A. and', 'B. but', 'C. for', 'D. or'], answer: 'A', explain: '順承因果邏輯，用 and。', similar: { prompt: 'He studied hard, ______ he got the highest score.', options: ['A. and', 'B. but', 'C. for', 'D. or'], answer: 'A', explain: '順承結果用 and。' } },
+      { id: 'R-29', part: 'Part 2', prompt: 'Since there is no reason to believe that large animals are consistently less intelligent..., ______(29) concluded that...', options: ['A. which are', 'B. there is', 'C. it must be', 'D. and are'], answer: 'C', explain: '虛主詞句型 it must be concluded that...「必須得出結論…」。', similar: { prompt: 'From the data, ______ concluded that sales are rising.', options: ['A. which are', 'B. there is', 'C. it must be', 'D. and are'], answer: 'C', explain: 'it must be concluded that。' } },
+      { id: 'R-30', part: 'Part 2', prompt: 'large animals require ______(30) brain to do as well as smaller animals.', options: ['A. more or less', 'B. no less', 'C. as little', 'D. relatively less'], answer: 'D', explain: '呼應第一句 relatively smaller，故選 relatively less（相對較少的）。', similar: { prompt: 'Small cars require ______ fuel than large trucks.', options: ['A. more or less', 'B. no less', 'C. as little', 'D. relatively less'], answer: 'D', explain: 'relatively less 相對較少。' } },
+
+      // Part 3: 31-45 (Reading Comprehension)
+      { id: 'R-31', part: 'Part 3', prompt: '[Manners] The word "behave" in line 1 is closest in meaning to:', options: ['A. think.', 'B. read.', 'C. have.', 'D. act.'], answer: 'D', explain: 'behave 意為「表現、舉止」，與 act 同義。', similar: { prompt: 'Children should learn to ______ politely in public.', options: ['A. think', 'B. read', 'C. have', 'D. act'], answer: 'D', explain: 'act 表現/行為。' } },
+      { id: 'R-32', part: 'Part 3', prompt: '[Manners] According to this passage, which statement is true?', options: ['A. Good manners are more important in some societies.', 'B. Ideas about good and bad manners vary from one society to another.', 'C. Good manners in one society are sure to be bad in another.', 'D. In one society, good manners may also be bad manners.'], answer: 'B', explain: '不同社會對禮貌的看法會有所不同 (vary)。', similar: { prompt: 'Eating habits ______ greatly from country to country.', options: ['A. stay', 'B. vary', 'C. lock', 'D. drop'], answer: 'B', explain: 'vary 有所不同。' } },
+      { id: 'R-33', part: 'Part 3', prompt: '[Manners] What does the writer imply in this passage?', options: ['A. When you visit another country, you may need to behave differently from the way you behave in your own country.', 'B. People in some societies do not understand manners.', 'C. It is always good manners for young people to be polite.', 'D. Our ideas about manners are basically the same.'], answer: 'A', explain: '作者暗示出國旅行時可能需要入境隨俗，調整行為。', similar: { prompt: 'When visiting a foreign country, you should respect local ______.', options: ['A. customs', 'B. prices', 'C. tickets', 'D. keys'], answer: 'A', explain: 'customs 風俗習慣。' } },
+      { id: 'R-34', part: 'Part 3', prompt: '[Success] According to the author, what is the most important aspect of self-discipline?', options: ['A. High expectation.', 'B. A logical mind.', 'C. Patience.', 'D. Determination.'], answer: 'C', explain: '文中明確提到 Most of all, this involves patience.。', similar: { prompt: 'Learning a new language requires a lot of ______.', options: ['A. anger', 'B. luck', 'C. patience', 'D. noise'], answer: 'C', explain: 'patience 耐心。' } },
+      { id: 'R-35', part: 'Part 3', prompt: '[Success] How can you gain the respect of others?', options: ['A. By doing what you say you will do.', 'B. By promising to help them.', 'C. By using them effectively.', 'D. By being honest to them.'], answer: 'A', explain: '文中 keep your promises = doing what you say you will do。', similar: { prompt: 'People trust leaders who always ______ their promises.', options: ['A. keep', 'B. break', 'C. hide', 'D. sell'], answer: 'A', explain: 'keep promises 信守承諾。' } },
+      { id: 'R-36', part: 'Part 3', prompt: '[Success] What is the last rule for success?', options: ['A. Don\'t look for glory.', 'B. Keep trying to improve.', 'C. Do extra research.', 'D. Continue to learn.'], answer: 'B', explain: '最後一點：失敗了不要放棄，要讓自己變得更好。', similar: { prompt: 'Never give up after one failure; just keep trying to ______.', options: ['A. forget', 'B. improve', 'C. quit', 'D. sleep'], answer: 'B', explain: 'improve 進步改善。' } },
+      { id: 'R-37', part: 'Part 3', prompt: '[Success] The word "field" in line 6 is most similar in meaning to:', options: ['A. neighborhood.', 'B. assignment.', 'C. work.', 'D. grassland.'], answer: 'C', explain: '此處 field 指「專業領域、工作領域」。', similar: { prompt: 'She is an expert in the ______ of medicine.', options: ['A. yard', 'B. weather', 'C. field', 'D. park'], answer: 'C', explain: 'field of medicine 醫學領域。' } },
+      { id: 'R-38', part: 'Part 3', prompt: '[Carpet World] You can NOT get your money back if:', options: ['A. you have owned the carpet for more than 12 months.', 'B. there is something wrong with the carpet.', 'C. you are unhappy with your carpet.', 'D. you buy the carpet before July 30.'], answer: 'A', explain: '保固只有一年 (one-year guarantee)，超過 12 個月無法退款。', similar: { prompt: 'The warranty lasts for one year, which equals ______ months.', options: ['A. 12', 'B. 6', 'C. 24', 'D. 36'], answer: 'A', explain: 'one year = 12 months。' } },
+      { id: 'R-39', part: 'Part 3', prompt: '[Carpet World] What is implied about some of the people who work at Carpet World?', options: ['A. They make high-quality carpets.', 'B. They come from India.', 'C. They are newly employed staff.', 'D. They have a lot of knowledge about carpets.'], answer: 'D', explain: 'Experts are on hand to answer your questions. 表示有專業知識。', similar: { prompt: 'An ______ is someone who knows a lot about a subject.', options: ['A. actor', 'B. tourist', 'C. athlete', 'D. expert'], answer: 'D', explain: 'expert 專家。' } },
+      { id: 'R-40', part: 'Part 3', prompt: '[Memo: Refrigerator] What is the problem discussed in the memo?', options: ['A. The refrigerator is too full.', 'B. Food is being left in the refrigerator too long.', 'C. Food is being taken by others.', 'D. People throw away food without asking.'], answer: 'B', explain: '文中第一句：forgotten, spoiled food in the refrigerator。', similar: { prompt: 'If you leave milk out too long, it will become ______.', options: ['A. fresh', 'B. spoiled', 'C. frozen', 'D. sweet'], answer: 'B', explain: 'spoiled 腐壞的。' } },
+      { id: 'R-41', part: 'Part 3', prompt: '[Memo: Refrigerator] What does the memo imply?', options: ['A. The refrigerator problem is not a new one.', 'B. Employees may not leave food over the weekend.', 'C. Condiments will be tossed out.', 'D. Maintenance did not clean before.'], answer: 'A', explain: 'has been the subject of previous memos 表示「不是新問題了」。', similar: { prompt: 'We have discussed this ______ issue many times before.', options: ['A. repeated', 'B. secret', 'C. future', 'D. funny'], answer: 'A', explain: 'repeated 重複的。' } },
+      { id: 'R-42', part: 'Part 3', prompt: '[Memo: Refrigerator] What are the office staff NOT expected to do?', options: ['A. Take out their food twice a month.', 'B. Put names on condiment bottles.', 'C. Label all food with the date of purchase.', 'D. Keep condiment bottles clean.'], answer: 'C', explain: '只需在「調味料 (condiment)」上標示購買日期，不用在「所有食物」。', similar: { prompt: 'Ketchup and salad dressing are examples of ______.', options: ['A. desserts', 'B. drinks', 'C. condiments', 'D. fruits'], answer: 'C', explain: 'condiments 調味料。' } },
+      { id: 'R-43', part: 'Part 3', prompt: '[Firefighters & Photos] Which is the best title for the passage?', options: ['A. Learn How to Prevent Fires Now', 'B. Protecting Your Photographs May Save Lives', 'C. Smoke Kills Many People Every Year', 'D. In Case of Fire, Save Photographs First'], answer: 'B', explain: '文章主旨：事先備份照片，避免火場衝回救照片而喪命。', similar: { prompt: 'Keeping copies of important files is a good way to ______ them.', options: ['A. lose', 'B. protect', 'C. burn', 'D. waste'], answer: 'B', explain: 'protect 保護。' } },
+      { id: 'R-44', part: 'Part 3', prompt: '[Firefighters & Photos] In their talks, fire fighters teach the public:', options: ['A. how to re-enter a burning building.', 'B. what valuables to save.', 'C. what to do when they lose photos.', 'D. how to use basic fire fighting equipment.'], answer: 'D', explain: '文中提到 teach about... the use of fire extinguishers（滅火器）。', similar: { prompt: 'A fire ______ is used to put out small fires.', options: ['A. alarm', 'B. truck', 'C. exit', 'D. extinguisher'], answer: 'D', explain: 'fire extinguisher 滅火器。' } },
+      { id: 'R-45', part: 'Part 3', prompt: '[Firefighters & Photos] The word "alternative" in line 10 is closest in meaning to:', options: ['A. recommendation.', 'B. location.', 'C. option.', 'D. opportunity.'], answer: 'C', explain: 'alternative 意為「替代方案、選擇」，與 option 同義。', similar: { prompt: 'If the bus is full, taking the MRT is a good ______.', options: ['A. risk', 'B. bill', 'C. option', 'D. problem'], answer: 'C', explain: 'option 選擇。' } }
     ];
 
-    // ====== 聽力精選題庫 (Form LTI-A) ======
+    // ====== 聽力完整 45 題 (Form LTI-A) ======
     const LISTENING_QUESTIONS = [
-      {
-        id: 'L-01',
-        part: 'Part 1 看圖辨義',
-        svg: `<svg viewBox="0 0 240 120" class="w-full max-w-xs mx-auto bg-slate-50 rounded-xl border border-slate-200 p-2">
-          <rect x="20" y="20" width="200" height="80" rx="8" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
-          <text x="120" y="45" text-anchor="middle" font-size="16" font-weight="bold" fill="#b45309">SALE!!</text>
-          <text x="120" y="68" text-anchor="middle" font-size="12" fill="#78350f">August 15 – 30</text>
-          <text x="120" y="88" text-anchor="middle" font-size="12" font-weight="bold" fill="#1e293b">Shoes &amp; Belts: Save 25%</text>
-        </svg>`,
-        script: `A department store is announcing a summer sale. Which of the following information is true?
-A. The summer sale will start from August 5.
-B. Shoes and belts will be 75% off.
-C. Shoes and belts will be 25% off.
-D. The sale will end on August 13.`,
-        answer: 'C',
-        explain: '關鍵陷阱題！英文的「Save 25%（省下 25%）」等於「25% off（打 75 折）」，而不是 75% off。日期是 August 15 – 30。'
-      },
-      {
-        id: 'L-16',
-        part: 'Part 2 問答',
-        script: `How's everything going?
-A. Just fine, thanks.
-B. So am I.
-C. They're going home.
-D. Oh, it's nothing.`,
-        answer: 'A',
-        explain: 'How\'s everything going? 是日常打招呼「最近一切都好嗎？」，標準回應是 Just fine, thanks.（很好，謝謝）。'
-      },
-      {
-        id: 'L-22',
-        part: 'Part 2 問答',
-        script: `Sorry, I've got to run. May I call you back later?
-A. No. May is on another line.
-B. Sure, I'll be in my office until 5.
-C. All right. It's on now.
-D. Yes, hold on, please.`,
-        answer: 'B',
-        explain: '對方說「抱歉我得趕快走了，晚點可以回電給你嗎？」，最適合的回答是 (B) 當然可以，我五點前都在辦公室。'
-      },
-      {
-        id: 'L-31',
-        part: 'Part 3 簡短對話',
-        script: `Woman: Mark, are you going downtown now?
-Man: Yes, why?
-Woman: Could you give me a ride to the post office? I need to mail a package.
-Man: Sure, no problem.
-Question: Why did the woman talk to the man?
-A. To give advice.
-B. To make a request.
-C. To express her opinion.
-D. To complain about something.`,
-        answer: 'B',
-        explain: '女士說「Could you give me a ride...?（你可以載我一程嗎？）」，這是提出請求 (make a request)。'
-      },
-      {
-        id: 'L-36',
-        part: 'Part 3 簡短對話',
-        script: `Woman: Steven, what happened? I've been waiting here for 30 minutes. Did you oversleep again?
-Man: I'm sorry, Gina. My car broke down on the way.
-Question: Why is Steven late?
-A. He overslept again.
-B. He got lost on the way.
-C. He forgot the appointment.
-D. He had a problem with his car.`,
-        answer: 'D',
-        explain: '關鍵片語 broke down 表示「（車子/機器）拋錨、故障」，對應選項 (D) He had a problem with his car.。'
-      }
+      { id: 'L-01', part: 'Part 1', script: 'Look at picture A. Where are these two girls?\nA. They\'re in a library.\nB. They\'re in a supermarket.\nC. They\'re in a furniture store.\nD. They\'re in a coffee shop.', answer: 'B', explain: '推著購物車在貨架前買東西，是在 supermarket（超市）。' },
+      { id: 'L-02', part: 'Part 1', script: 'Look at the two girls again. Which description matches the picture?\nA. Amy has short curly hair.\nB. They are wearing glasses.\nC. They both have straight hair.\nD. Grace is wearing short pants.', answer: 'A', explain: 'Amy 留著短捲髮。' },
+      { id: 'L-03', part: 'Part 1', script: 'A department store is announcing a summer sale. Which is true?\nA. The sale will start from August 5.\nB. Shoes and belts will be 75% off.\nC. Shoes and belts will be 25% off.\nD. The sale will end on August 13.', answer: 'C', explain: 'Save 25% 等於 25% off（打75折）。' },
+      { id: 'L-04', part: 'Part 1', script: 'What will the weather be like next week?\nA. Sunny skies from Sunday through Tuesday.\nB. Cloudy on Tuesday, Wednesday and Friday.\nC. Lots of sunshine on Thursday.\nD. Rain on Friday and Saturday.', answer: 'B', explain: '週二、三、五為多雲圖示。' },
+      { id: 'L-05', part: 'Part 1', script: 'Look at Peter. What\'s he carrying?\nA. A tape recorder.\nB. A suitcase.\nC. A paper bag.\nD. A backpack.', answer: 'D', explain: 'Peter 背著後背包 (backpack)。' },
+      { id: 'L-06', part: 'Part 1', script: 'Look at Susan. What is she doing?\nA. She\'s erasing the blackboard.\nB. She\'s sweeping the floor.\nC. She\'s piling up some books.\nD. She\'s handing in her homework.', answer: 'A', explain: 'Susan 正在擦黑板。' },
+      { id: 'L-07', part: 'Part 1', script: 'Look at the clock on the wall. What time is it?\nA. It\'s a quarter to six.\nB. It\'s half past five.\nC. It\'s five forty.\nD. It\'s five after six.', answer: 'A', explain: 'a quarter to six 是 5:45。' },
+      { id: 'L-08', part: 'Part 1', script: 'Where did the woman find the wallet?\nA. In an elevator.\nB. On a counter.\nC. On the floor near a payphone.\nD. Near a copy machine.', answer: 'C', explain: '掉在公共電話 (payphone) 旁邊的地上。' },
+      { id: 'L-09', part: 'Part 1', script: 'What does the wallet look like?\nA. No design.\nB. You can see the letters JSC in a corner.\nC. Pattern with three flowers.\nD. A photograph inside.', answer: 'B', explain: '皮夾角落有 JSC 字樣。' },
+      { id: 'L-10', part: 'Part 1', script: 'How do Mr. and Mrs. Brown spend their money?\nA. Over half on housing.\nB. They spend the least on transportation.\nC. More on clothing than food.\nD. Less on clothing than transportation.', answer: 'B', explain: '圓餅圖中 Transportation 10% 是最低的。' },
+      { id: 'L-11', part: 'Part 1', script: 'What does the map show?\nA. Hospital is next to drugstore.\nB. The hospital is across from the drugstore.\nC. KTV is across from bank.\nD. KTV is next to MRT.', answer: 'B', explain: '醫院在藥局的對面 (across from)。' },
+      { id: 'L-12', part: 'Part 1', script: 'Where is the MRT entrance?\nA. Go straight and take first left.\nB. Go straight and take first right.\nC. Go straight ahead and take the second left. You\'ll see it on the left.\nD. Take second right.', answer: 'C', explain: '直走第二個路口左轉。' },
+      { id: 'L-13', part: 'Part 1', script: 'What\'s on Mr. Lee\'s schedule tomorrow?\nA. He\'ll make a phone call before going to the meeting.\nB. Work on report before meeting.\nC. Make phone call after report.\nD. Go to meeting after report.', answer: 'A', explain: '9點打電話，10點開會，1點10分寫報告。' },
+      { id: 'L-14', part: 'Part 1', script: 'What\'s the traffic situation on the highway?\nA. Car hit by tour bus.\nB. Closed for construction.\nC. Moving smoothly.\nD. There\'s been an accident. A car has just hit another car.', answer: 'D', explain: '高速公路上兩輛轎車相撞發生事故。' },
+      { id: 'L-15', part: 'Part 1', script: 'Which instructions match the pictures?\nA. Press button, insert coins, take drink.\nB. Press button, take drink, insert coins.\nC. First insert coins into the slot. Then, press a button to select a drink. After that, take the drink.\nD. Insert coins, take drink, press button.', answer: 'C', explain: '先投幣 → 再按按鈕 → 最後拿飲料。' },
+
+      { id: 'L-16', part: 'Part 2', script: 'How\'s everything going?\nA. Just fine, thanks.\nB. So am I.\nC. They\'re going home.\nD. Oh, it\'s nothing.', answer: 'A', explain: '日常問候，回答 Just fine, thanks.。' },
+      { id: 'L-17', part: 'Part 2', script: 'Where did you grow up?\nA. Some vegetables.\nB. Every Saturday.\nC. Two weeks ago.\nD. In Taipei.', answer: 'D', explain: '問在哪裡長大，回答地點 In Taipei。' },
+      { id: 'L-18', part: 'Part 2', script: 'Let\'s go out for dinner tonight.\nA. Well, he\'s out with Sally.\nB. Sorry, not tonight. I\'m tired.\nC. Sure, I\'ll put it outside.\nD. Yeah, I think it\'s delicious.', answer: 'B', explain: '婉拒晚餐邀約：Sorry, not tonight. I\'m tired.。' },
+      { id: 'L-19', part: 'Part 2', script: 'Who\'s Jennifer talking to now?\nA. In the next room.\nB. Right after the meeting.\nC. About the party.\nD. Her cousin, I think.', answer: 'D', explain: '問對象 Who，回答 Her cousin。' },
+      { id: 'L-20', part: 'Part 2', script: 'I hear John is feeling better today.\nA. That\'s a good choice.\nB. I like the other one better.\nC. Oh, I\'m glad to hear that.\nD. Ask him to speak louder.', answer: 'C', explain: '聽到別人病好了，回答 I\'m glad to hear that.。' },
+      { id: 'L-21', part: 'Part 2', script: 'Have you ever been to Sun Moon Lake before?\nA. Yes, I went there last year.\nB. Yes, I\'ve seen her once.\nC. No, I\'m afraid he\'s gone.\nD. No, I left after eight.', answer: 'A', explain: '問經驗 Have you ever been to...，回答去年去過。' },
+      { id: 'L-22', part: 'Part 2', script: 'Sorry, I\'ve got to run. May I call you back later?\nA. No. May is on another line.\nB. Sure, I\'ll be in my office until 5.\nC. All right. It\'s on now.\nD. Yes, hold on, please.', answer: 'B', explain: '對方要稍後回電，回答五點前都在辦公室。' },
+      { id: 'L-23', part: 'Part 2', script: 'When does the museum close on weekdays?\nA. Close to subway.\nB. Bus stop near here.\nC. Usually at 5, except for Monday.\nD. It\'s open every day.', answer: 'C', explain: '問關門時間 When，回答通常五點。' },
+      { id: 'L-24', part: 'Part 2', script: 'You are two weeks behind on your project.\nA. Move to front seat.\nB. Jog more often.\nC. I\'m sorry. I\'ll turn it in tomorrow.\nD. Get some more.', answer: 'C', explain: '進度落後兩週，道歉並說明天交。' },
+      { id: 'L-25', part: 'Part 2', script: 'Frankly speaking, I don\'t think Mary\'s idea will work.\nA. Her job starts tomorrow.\nB. I like her idea, too.\nC. She is ill today.\nD. Neither do I.', answer: 'D', explain: '否定附和「我也不這麼認為」用 Neither do I.。' },
+      { id: 'L-26', part: 'Part 2', script: 'Excuse me, is there a laundromat in this neighborhood?\nA. You may be excused.\nB. Yes, there\'s one on Park Road.\nC. They are my neighbors.\nD. Doing the laundry.', answer: 'B', explain: '問附近有沒有自助洗衣店，回答在 Park Road 上有一家。' },
+      { id: 'L-27', part: 'Part 2', script: 'How would you like to pay for this?\nA. I\'d like to pay cash.\nB. Paint it green.\nC. Play tennis.\nD. For my sister.', answer: 'A', explain: '問付款方式，回答 I\'d like to pay cash（付現）。' },
+      { id: 'L-28', part: 'Part 2', script: 'Do you plan to major in English in college?\nA. Give him a tour.\nB. No, I want to be a history major.\nC. Went to college in US.\nD. Most friends went to college.', answer: 'B', explain: '問是否主修英文，回答想主修歷史。' },
+      { id: 'L-29', part: 'Part 2', script: 'This shirt is a bit tight. Could I try on a larger size?\nA. Try this way.\nB. Color is too bright.\nC. No ice.\nD. Of course. Just a moment, please.', answer: 'D', explain: '客人要求試穿大一號，店員回答當然可以請稍候。' },
+      { id: 'L-30', part: 'Part 2', script: 'Oh, my goodness! I just can\'t remember where I put my passport.\nA. No passport.\nB. Got 70 points.\nC. Didn\'t you put it in your pocket?\nD. Pass the fork.', answer: 'C', explain: '對方忘了護照放哪，提醒他是不是放口袋了。' },
+
+      { id: 'L-31', part: 'Part 3', script: 'W: Mark, are you going downtown now? Could you give me a ride to the post office?\nQ: Why did the woman talk to the man?', options: ['A. Give advice', 'B. Make a request', 'C. Express opinion', 'D. Complain'], answer: 'B', explain: 'give me a ride 是提出請求 (make a request)。' },
+      { id: 'L-32', part: 'Part 3', script: 'M: Can I see your license, please? You\'re not wearing a helmet.\nW: Please, don\'t give me a ticket, officer.\nQ: Who is the man?', answer: 'A', explain: 'A policeman（警察）。' },
+      { id: 'L-33', part: 'Part 3', script: 'M: I\'d like two cheeseburgers, large fries, and a coffee.\nW: For here or to go?\nQ: Where did this conversation take place?', answer: 'D', explain: 'In a fast food restaurant（速食店）。' },
+      { id: 'L-34', part: 'Part 3', script: 'M: Maison\'s Department Store is looking for experienced salesclerks.\nW: I\'ll send them my resume tomorrow.\nQ: What are the speakers talking about?', answer: 'B', explain: 'A job opportunity（工作機會）。' },
+      { id: 'L-35', part: 'Part 3', script: 'W: Did you watch "Science and Your Life" on channel 15 last night? It was about Maglev.\nQ: Where did the woman learn about "Maglev"?', answer: 'A', explain: 'From a TV program（電視節目）。' },
+      { id: 'L-36', part: 'Part 3', script: 'W: I\'ve been waiting here for 30 minutes.\nM: I\'m sorry. My car broke down on the way.\nQ: Why is Steven late?', answer: 'D', explain: '車子拋錨 (had a problem with his car)。' },
+      { id: 'L-37', part: 'Part 3', script: 'W: Who\'s supposed to do the dishes... Jack?\nM: Don\'t look at me. It\'s Nancy\'s turn.\nQ: What does Jack mean?', answer: 'C', explain: 'Nancy should wash the dishes.。' },
+      { id: 'L-38', part: 'Part 3', script: 'W: Take bus 15, get off at the train station, then transfer to bus 41.\nQ: How can the man get to the Confucius Temple?', answer: 'C', explain: 'He has to transfer buses（必須轉乘公車）。' },
+      { id: 'L-39', part: 'Part 3', script: 'W: I\'ve broken Uncle George\'s favorite vase!\nM: You\'ve got to face the music.\nQ: What does the man think Emily should do?', answer: 'B', explain: 'face the music 面對後果、承擔責任 (Take responsibility)。' },
+      { id: 'L-40', part: 'Part 3', script: 'W: I seldom sleep past 7 a.m., unlike some people who sleep \'til noon.\nM: Do you mean me?\nQ: What does the woman mean?', answer: 'A', explain: '她在暗指男人很難早起。' },
+      { id: 'L-41', part: 'Part 3', script: 'W: Please tell Julie to bring my electronic dictionary to lunch today.\nQ: What message did Claire leave?', answer: 'D', explain: 'She wants Julie to bring her dictionary along.。' },
+      { id: 'L-42', part: 'Part 3', script: 'M: You\'ll have research to do and papers to write. You won\'t be there on vacation!\nQ: What is the man afraid that the woman might do?', answer: 'A', explain: '怕她花太多時間在海灘玩 (Spend too much time at the beach)。' },
+      { id: 'L-43', part: 'Part 3', script: 'W: He\'s always had a pretty vivid imagination.\nM: He always has something interesting to say.\nQ: What do the two speakers think about Paul?', answer: 'D', explain: 'He has the potential to be a good writer.。' },
+      { id: 'L-44', part: 'Part 3', script: 'M: Let\'s first separate the garbage... we can take these plastic bottles to the convenience store.\nQ: What will Larry and Judy probably do next?', answer: 'C', explain: '先把塑膠瓶從垃圾袋裡挑出來分類 (Remove the bottles from the bag)。' },
+      { id: 'L-45', part: 'Part 3', script: 'M: It\'s $30,000 a month!\nW: That\'s way out of my price range!\nQ: What does the woman think about the apartment?', answer: 'C', explain: 'It\'s too expensive（太貴了）。' }
     ];
 
-    // ====== 狀態管理 ======
     let allTeacherRecords = [];
-    const readingState = {}; // { [id]: { selected, retrySelected, retryResult, unlocked } }
+    const readingState = {};
 
-    // 初始化
     window.addEventListener('DOMContentLoaded', () => {
       loadStudentInfo();
       renderReading();
@@ -386,10 +318,8 @@ D. He had a problem with his car.`,
     }
 
     function saveStudentInfo() {
-      const cls = document.getElementById('student-class').value.trim();
-      const name = document.getElementById('student-name').value.trim();
-      localStorage.setItem('gept_class', cls);
-      localStorage.setItem('gept_name', name);
+      localStorage.setItem('gept_class', document.getElementById('student-class').value.trim());
+      localStorage.setItem('gept_name', document.getElementById('student-name').value.trim());
       const hint = document.getElementById('save-hint');
       hint.classList.remove('hidden');
       clearTimeout(window._hintTimer);
@@ -401,10 +331,10 @@ D. He had a problem with his car.`,
       document.getElementById('student-name').value = localStorage.getItem('gept_name') || '';
     }
 
-    // ====== 渲染閱讀題目 ======
     function renderReading() {
-      const container = document.getElementById('reading-list');
-      container.innerHTML = READING_QUESTIONS.map(q => `
+      const filter = document.getElementById('reading-part-filter').value;
+      const list = filter === 'all' ? READING_QUESTIONS : READING_QUESTIONS.filter(q => q.part === filter);
+      document.getElementById('reading-list').innerHTML = list.map(q => `
         <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5" id="card-${q.id}">
           <div class="flex items-center justify-between gap-2 mb-2">
             <span class="inline-block px-2.5 py-0.5 rounded-md bg-blue-100 text-blue-700 text-xs font-bold">${q.id} ・ ${q.part}</span>
@@ -413,21 +343,17 @@ D. He had a problem with his car.`,
             </button>
           </div>
           <p class="text-slate-800 font-medium leading-relaxed mb-3">${q.prompt}</p>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2" id="opts-${q.id}">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
             ${q.options.map(opt => {
               const letter = opt.charAt(0);
               return `<button onclick="selectReading('${q.id}', '${letter}')" id="btn-${q.id}-${letter}"
                 class="text-left px-3.5 py-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-sm transition">${opt}</button>`;
             }).join('')}
           </div>
-
-          <!-- 解析區 -->
           <div id="explain-${q.id}" class="hidden mt-4 p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-sm">
             <div class="font-bold mb-1" id="result-badge-${q.id}"></div>
             <p class="text-slate-700 leading-relaxed">${q.explain}</p>
           </div>
-
-          <!-- 錯題類似題 + 訂正送出區 -->
           <div id="similar-box-${q.id}" class="hidden mt-4 p-4 rounded-xl bg-amber-50/70 border border-amber-200 space-y-3">
             <div class="text-sm font-bold text-amber-900">🔁 類似題挑戰（答完並寫下筆記後即可送出給老師）</div>
             <p class="text-sm text-slate-800">${q.similar.prompt}</p>
@@ -439,10 +365,9 @@ D. He had a problem with his car.`,
               }).join('')}
             </div>
             <p id="sim-feedback-${q.id}" class="hidden text-xs font-medium"></p>
-
             <div>
-              <label class="block text-xs font-semibold text-slate-700 mb-1">✍️ 我的訂正筆記（這題為什麼錯？考點是什麼？）</label>
-              <textarea id="note-${q.id}" rows="2" placeholder="例：So far 要用現在完成式 have struck，我誤選成被動..."
+              <label class="block text-xs font-semibold text-slate-700 mb-1">✍️ 我的訂正筆記</label>
+              <textarea id="note-${q.id}" rows="2" placeholder="這題為什麼錯？考點是什麼？"
                 class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"></textarea>
             </div>
             <button onclick="submitCorrection('閱讀', '${q.id}')" id="submit-${q.id}"
@@ -458,20 +383,19 @@ D. He had a problem with his car.`,
       const q = READING_QUESTIONS.find(x => x.id === qId);
       readingState[qId] = readingState[qId] || {};
       readingState[qId].selected = letter;
-
       ['A','B','C','D'].forEach(l => {
         const btn = document.getElementById(`btn-${qId}-${l}`);
+        if (!btn) return;
         btn.className = 'text-left px-3.5 py-2.5 rounded-xl border text-sm transition ' +
           (l === q.answer ? 'border-emerald-500 bg-emerald-50 text-emerald-800 font-semibold'
            : l === letter ? 'border-rose-500 bg-rose-50 text-rose-800 font-semibold'
            : 'border-slate-200 bg-white text-slate-500');
       });
-
       const badge = document.getElementById(`result-badge-${qId}`);
       if (letter === q.answer) {
         badge.innerHTML = `<span class="text-emerald-700">✅ 答對了！正確答案：${q.answer}</span>`;
       } else {
-        badge.innerHTML = `<span class="text-rose-700">❌ 答錯了（你選 ${letter}，正解為 ${q.answer}）— 已為你解鎖下方類似題！</span>`;
+        badge.innerHTML = `<span class="text-rose-700">❌ 答錯了（你選 ${letter}，正解為 ${q.answer}）— 已解鎖下方類似題！</span>`;
         unlockSimilar(qId);
       }
       document.getElementById(`explain-${qId}`).classList.remove('hidden');
@@ -489,40 +413,32 @@ D. He had a problem with his car.`,
       readingState[qId].retrySelected = letter;
       const isRight = letter === q.similar.answer;
       readingState[qId].retryResult = isRight ? '答對' : `答錯(選${letter})`;
-
       ['A','B','C','D'].forEach(l => {
         const btn = document.getElementById(`sim-${qId}-${l}`);
+        if (!btn) return;
         btn.className = 'text-left px-3 py-2 rounded-lg border text-sm transition ' +
           (l === q.similar.answer ? 'border-emerald-500 bg-emerald-50 text-emerald-800 font-semibold'
            : l === letter ? 'border-rose-500 bg-rose-50 text-rose-800 font-semibold'
            : 'border-amber-200 bg-white text-slate-500');
       });
-
       const fb = document.getElementById(`sim-feedback-${qId}`);
       fb.classList.remove('hidden');
       fb.className = `text-xs font-medium ${isRight ? 'text-emerald-700' : 'text-rose-700'}`;
-      fb.textContent = isRight
-        ? `🎉 類似題答對了！${q.similar.explain}`
-        : `再看一次考點喔：${q.similar.explain}`;
+      fb.textContent = isRight ? `🎉 類似題答對了！${q.similar.explain}` : `再看一次考點：${q.similar.explain}`;
     }
 
-    // ====== 渲染聽力題目 ======
     function renderListening() {
-      const container = document.getElementById('listening-list');
-      container.innerHTML = LISTENING_QUESTIONS.map(q => `
+      const filter = document.getElementById('listening-part-filter').value;
+      const list = filter === 'all' ? LISTENING_QUESTIONS : LISTENING_QUESTIONS.filter(q => q.part === filter);
+      document.getElementById('listening-list').innerHTML = list.map(q => `
         <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
           <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
             <span class="px-2.5 py-0.5 rounded-md bg-indigo-100 text-indigo-700 text-xs font-bold">${q.id} ・ ${q.part}</span>
             <div class="flex gap-2">
-              <button onclick="playAudio('${q.id}', 1.0)" class="px-3 py-1.5 rounded-lg bg-indigo-600 text-white text-xs font-semibold hover:bg-indigo-700">
-                ▶️ 播放 (1.0x)
-              </button>
-              <button onclick="playAudio('${q.id}', 0.8)" class="px-3 py-1.5 rounded-lg bg-indigo-100 text-indigo-800 text-xs font-semibold hover:bg-indigo-200">
-                🐢 慢速 (0.8x)
-              </button>
+              <button onclick="playAudio('${q.id}', 1.0)" class="px-3 py-1.5 rounded-lg bg-indigo-600 text-white text-xs font-semibold hover:bg-indigo-700">▶️ 播放 (1.0x)</button>
+              <button onclick="playAudio('${q.id}', 0.8)" class="px-3 py-1.5 rounded-lg bg-indigo-100 text-indigo-800 text-xs font-semibold hover:bg-indigo-200">🐢 慢速 (0.8x)</button>
             </div>
           </div>
-          ${q.svg ? `<div class="mb-3">${q.svg}</div>` : ''}
           <button onclick="document.getElementById('ls-script-${q.id}').classList.toggle('hidden')"
             class="text-xs font-semibold text-blue-600 hover:underline">
             👁️ 顯示 / 隱藏英文錄音稿與解析
@@ -537,9 +453,7 @@ D. He had a problem with his car.`,
               <input id="note-${q.id}" type="text" placeholder="選填：輸入這題的聽力筆記..."
                 class="flex-1 px-3 py-1.5 rounded-lg border border-slate-300 bg-white text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500" />
               <button onclick="submitCorrection('聽力', '${q.id}')" id="submit-${q.id}"
-                class="px-4 py-1.5 rounded-lg bg-indigo-600 text-white text-xs font-semibold hover:bg-indigo-700">
-                📤 回報此題筆記給老師
-              </button>
+                class="px-4 py-1.5 rounded-lg bg-indigo-600 text-white text-xs font-semibold hover:bg-indigo-700">📤 回報此題筆記</button>
             </div>
           </div>
         </div>
@@ -563,38 +477,29 @@ D. He had a problem with his car.`,
       if ('speechSynthesis' in window) window.speechSynthesis.cancel();
     }
 
-    // ====== 送出訂正資料到 Google Apps Script (POST) ======
     async function submitCorrection(section, qId) {
       const classNo = document.getElementById('student-class').value.trim();
       const studentName = document.getElementById('student-name').value.trim();
       const note = (document.getElementById(`note-${qId}`)?.value || '').trim();
-
       if (!classNo || !studentName) {
         showToast('請先在最上方填寫「班級座號」與「學生姓名」！', true);
         window.scrollTo({ top: 0, behavior: 'smooth' });
         return;
       }
-
       const st = readingState[qId] || {};
       const payload = {
-        classNo,
-        studentName,
-        section,
-        questionId: qId,
+        classNo, studentName, section, questionId: qId,
         studentAnswer: st.selected || '未作答/直接標記',
         retryResult: section === '閱讀' ? (st.retryResult || '未做類似題') : '-',
         note: note || '無填寫筆記'
       };
-
       const btn = document.getElementById(`submit-${qId}`);
       const originalText = btn.textContent;
       btn.disabled = true;
       btn.textContent = '傳送中...';
-
       try {
         await fetch(API_URL, {
-          method: 'POST',
-          mode: 'no-cors',
+          method: 'POST', mode: 'no-cors',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
           body: JSON.stringify(payload)
         });
@@ -608,10 +513,8 @@ D. He had a problem with his car.`,
       }
     }
 
-    // ====== 教師後台 (GET) ======
     function loginTeacher() {
-      const pwd = document.getElementById('teacher-pwd').value;
-      if (pwd === '1234') {
+      if (document.getElementById('teacher-pwd').value === '1234') {
         document.getElementById('teacher-login').classList.add('hidden');
         document.getElementById('teacher-dashboard').classList.remove('hidden');
         document.getElementById('login-error').classList.add('hidden');
@@ -638,17 +541,14 @@ D. He had a problem with his car.`,
         renderRecordsTable();
         showToast(`已載入 ${allTeacherRecords.length} 筆紀錄`);
       } catch (err) {
-        tbody.innerHTML = `<tr><td colspan="8" class="px-4 py-8 text-center text-rose-500">讀取失敗：請確認 Apps Script 部署權限為「所有人」，且網址正確。</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="8" class="px-4 py-8 text-center text-rose-500">讀取失敗：請確認 Apps Script 部署權限為「所有人」。</td></tr>`;
       }
     }
 
     function updateStats() {
       document.getElementById('stat-total').textContent = allTeacherRecords.length;
-      const students = new Set(allTeacherRecords.map(r => `${r.classNo}_${r.studentName}`));
-      document.getElementById('stat-students').textContent = students.size;
-      const passCount = allTeacherRecords.filter(r => r.retryResult === '答對').length;
-      document.getElementById('stat-pass').textContent = passCount;
-
+      document.getElementById('stat-students').textContent = new Set(allTeacherRecords.map(r => `${r.classNo}_${r.studentName}`)).size;
+      document.getElementById('stat-pass').textContent = allTeacherRecords.filter(r => r.retryResult === '答對').length;
       const qCounts = {};
       allTeacherRecords.forEach(r => { if (r.questionId) qCounts[r.questionId] = (qCounts[r.questionId] || 0) + 1; });
       const topQ = Object.entries(qCounts).sort((a, b) => b[1] - a[1])[0];
@@ -663,21 +563,17 @@ D. He had a problem with his car.`,
         if (!kw) return true;
         return `${r.classNo} ${r.studentName} ${r.questionId} ${r.note}`.toLowerCase().includes(kw);
       });
-
       const tbody = document.getElementById('records-tbody');
       if (filtered.length === 0) {
         tbody.innerHTML = `<tr><td colspan="8" class="px-4 py-8 text-center text-slate-400">目前沒有符合條件的紀錄。</td></tr>`;
         return;
       }
-
       tbody.innerHTML = filtered.map(r => `
         <tr class="hover:bg-slate-50">
           <td class="px-3 py-2.5 text-slate-500 whitespace-nowrap">${r.time || ''}</td>
           <td class="px-3 py-2.5 font-medium whitespace-nowrap">${r.classNo || ''}</td>
           <td class="px-3 py-2.5 font-medium whitespace-nowrap">${r.studentName || ''}</td>
-          <td class="px-3 py-2.5 whitespace-nowrap">
-            <span class="px-2 py-0.5 rounded text-xs font-semibold ${r.section === '閱讀' ? 'bg-blue-100 text-blue-700' : 'bg-indigo-100 text-indigo-700'}">${r.section || ''}</span>
-          </td>
+          <td class="px-3 py-2.5 whitespace-nowrap"><span class="px-2 py-0.5 rounded text-xs font-semibold ${r.section === '閱讀' ? 'bg-blue-100 text-blue-700' : 'bg-indigo-100 text-indigo-700'}">${r.section || ''}</span></td>
           <td class="px-3 py-2.5 font-bold whitespace-nowrap">${r.questionId || ''}</td>
           <td class="px-3 py-2.5 whitespace-nowrap">${r.studentAnswer || ''}</td>
           <td class="px-3 py-2.5 whitespace-nowrap ${r.retryResult === '答對' ? 'text-emerald-600 font-semibold' : ''}">${r.retryResult || ''}</td>
@@ -687,21 +583,14 @@ D. He had a problem with his car.`,
     }
 
     function exportCSV() {
-      if (allTeacherRecords.length === 0) {
-        showToast('沒有資料可以匯出', true);
-        return;
-      }
+      if (allTeacherRecords.length === 0) { showToast('沒有資料可以匯出', true); return; }
       const headers = ['提交時間', '班級座號', '學生姓名', '單元', '題號', '原答案', '類似題結果', '訂正筆記'];
-      const rows = allTeacherRecords.map(r => [r.time, r.classNo, r.studentName, r.section, r.questionId, r.studentAnswer, r.retryResult, r.note]
-        .map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(','));
-      const csv = '\uFEFF' + [headers.join(','), ...rows].join('\n');
-      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-      const url = URL.createObjectURL(blob);
+      const rows = allTeacherRecords.map(r => [r.time, r.classNo, r.studentName, r.section, r.questionId, r.studentAnswer, r.retryResult, r.note].map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(','));
+      const blob = new Blob(['\uFEFF' + [headers.join(','), ...rows].join('\n')], { type: 'text/csv;charset=utf-8;' });
       const a = document.createElement('a');
-      a.href = url;
+      a.href = URL.createObjectURL(blob);
       a.download = `GEPT中級訂正紀錄_${new Date().toISOString().slice(0,10)}.csv`;
       a.click();
-      URL.revokeObjectURL(url);
     }
   </script>
 </body>
